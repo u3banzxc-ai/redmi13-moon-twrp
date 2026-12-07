@@ -48,6 +48,7 @@ jobs:
 
       - name: Add device tree
         run: |
+          mkdir -p ~/android/twrp-12.1/device/xiaomi
           rsync -a --delete device/xiaomi/moon/ ~/android/twrp-12.1/device/xiaomi/moon/
 
       - name: Build
