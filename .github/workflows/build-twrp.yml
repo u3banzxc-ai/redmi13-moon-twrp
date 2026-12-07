@@ -18,10 +18,32 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
                       /opt/hostedtoolcache/CodeQL /usr/local/share/boost \
-                      /usr/local/lib/node_modules "$AGENT_TOOLSDIRECTORY" || true
+                      /usr/local/lib/node_modules "$AGENT_TOOLSDIRECTORY" \
+                      /usr/local/.ghcup /usr/local/graalvm /opt/az \
+                      /usr/lib/google-cloud-sdk /usr/share/swift \
+                      /usr/local/share/powershell || true
           sudo apt-get remove -y '^dotnet-.*' '^llvm-.*' '^temurin-.*' '^mysql-.*' || true
           sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
           df -h /
+
+      - name: Choose build workspace
+        run: |
+          df -h / || true
+          df -h /mnt || true
+          root_kb=$(df -Pk / | awk 'NR==2 {print $4}')
+          mnt_kb=0
+          if [ -d /mnt ]; then mnt_kb=$(df -Pk /mnt | awk 'NR==2 {print $4}'); fi
+          if [ "${mnt_kb:-0}" -gt "$root_kb" ]; then
+            SRC_TOP=/mnt/twrp-12.1
+            sudo mkdir -p "$SRC_TOP"
+            sudo chown -R "$USER" /mnt/twrp-12.1
+          else
+            SRC_TOP="$HOME/android/twrp-12.1"
+            mkdir -p "$SRC_TOP"
+          fi
+          echo "SRC_TOP=$SRC_TOP" >> "$GITHUB_ENV"
+          echo "Using $SRC_TOP"
 
       - name: Install dependencies
         run: sudo bash scripts/install-deps.sh
@@ -30,31 +52,33 @@ jobs:
         run: |
           sudo swapoff -a || true
           sudo rm -f /swapfile
-          (sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192) >/dev/null 2>&1
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile >/dev/null
-          sudo swapon /swapfile
+          SWAPFILE="$(dirname "$SRC_TOP")/swapfile"
+          sudo rm -f "$SWAPFILE"
+          (sudo fallocate -l 8G "$SWAPFILE" || sudo dd if=/dev/zero of="$SWAPFILE" bs=1M count=8192) >/dev/null 2>&1
+          sudo chmod 600 "$SWAPFILE"
+          sudo mkswap "$SWAPFILE" >/dev/null
+          sudo swapon "$SWAPFILE"
           free -h
 
       - name: Sync TWRP 12.1 sources
         run: |
-          mkdir -p ~/android/twrp-12.1
-          cd ~/android/twrp-12.1
+          cd "$SRC_TOP"
           git config --global user.name "TWRP Builder"
           git config --global user.email "builder@localhost"
           repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp -b twrp-12.1
           repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
-          df -h /
+          # .repo is not needed by the build and takes several GB
+          rm -rf .repo
+          df -h "$SRC_TOP"
 
       - name: Add device tree
         run: |
-          mkdir -p ~/android/twrp-12.1/device/xiaomi
-          rsync -a --delete device/xiaomi/moon/ ~/android/twrp-12.1/device/xiaomi/moon/
+          mkdir -p "$SRC_TOP/device/xiaomi"
+          rsync -a --delete device/xiaomi/moon/ "$SRC_TOP/device/xiaomi/moon/"
 
       - name: Build
         run: bash scripts/build.sh
         env:
-          SRC_TOP: /home/runner/android/twrp-12.1
           JOBS: 4
 
       - name: Show artifacts

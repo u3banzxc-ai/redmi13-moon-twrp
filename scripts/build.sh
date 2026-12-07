@@ -14,6 +14,7 @@ cd "$SRC_TOP"
 
 export ALLOW_MISSING_DEPENDENCIES=true
 export LC_ALL=C
+export USE_CCACHE=false
 
 # shellcheck disable=SC1091
 . build/envsetup.sh >/dev/null
