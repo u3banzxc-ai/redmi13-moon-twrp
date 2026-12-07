@@ -1,0 +1,11 @@
+# Build output
+out/
+
+# Generated recovery images (built in CI)
+dist/vendor_boot.img
+dist/recovery.img
+dist/boot.img
+
+# Downloaded firmware archives
+*.zip
+*.tgz
