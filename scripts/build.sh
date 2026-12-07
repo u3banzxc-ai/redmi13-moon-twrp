@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build TWRP for Redmi 13 / POCO M6 (moon).
 # Recovery lives in vendor_boot (A/B, kernel stays stock in boot.img).
-set -euo pipefail
+set -eo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC_TOP="${SRC_TOP:-$HOME/android/twrp-12.1}"
