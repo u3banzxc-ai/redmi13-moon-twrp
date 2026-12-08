@@ -95,6 +95,7 @@ BOARD_DTB_SIZE := 166848
 BOARD_DTB_OFFSET := 0x0bc08000
 BOARD_HEADER_SIZE := 2128
 BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2
+BOARD_VENDOR_CMDLINE += firmware_class.path=/vendor/firmware
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 
 BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB)
@@ -109,7 +110,7 @@ BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 # Module
 # Only the top-level modules are listed: modprobe resolves their dependencies
 # from modules.dep (the full dependency closure is bundled in prebuilt/moon).
-TW_LOAD_VENDOR_MODULES := "focaltech_tp.ko gt1151.ko nt36672c_tp.ko touch_boost.ko mtk_ioctl_touch_boost.ko"
+TW_LOAD_VENDOR_MODULES := "nt36672c_tp.ko focaltech_tp.ko touch_boost.ko mtk_ioctl_touch_boost.ko"
 
 # Partitions
 BOARD_FLASH_BLOCK_SIZE := 262144
