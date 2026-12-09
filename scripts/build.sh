@@ -31,7 +31,7 @@ DIST="$PROJECT_DIR/dist"
 mkdir -p "$DIST"
 FOUND=0
 for f in vendor_boot.img recovery.img boot.img; do
-  if [ -f "$OUT/$f" ]; then
+  if [ -s "$OUT/$f" ]; then
     cp -f "$OUT/$f" "$DIST/$f"
     echo "→ dist/$f ($(du -h "$DIST/$f" | cut -f1))"
     FOUND=1
@@ -40,5 +40,11 @@ done
 
 if [ "$FOUND" -eq 0 ]; then
   echo "Build failed (make rc=$RC). See log above."
+  exit 1
+fi
+
+if [ ! -s "$DIST/vendor_boot.img" ]; then
+  echo "ERROR: vendor_boot.img is missing or empty — refusing to publish artifact"
+  ls -l "$DIST"
   exit 1
 fi
